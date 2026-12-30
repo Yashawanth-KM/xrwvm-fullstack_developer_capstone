@@ -1,0 +1,54 @@
+
+name: Car Dealership Capstone CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-lint:
+    name: Lint Python Files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Flake8
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8
+
+      - name: Run Python linter
+        run: |
+          find server/djangoapp server/djangoproj \
+            -name "*.py" \
+            -not -path "*/migrations/*" \
+            -exec flake8 {} +
+
+  javascript-lint:
+    name: Lint JavaScript Files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '14'
+
+      - name: Install JSHint
+        run: npm install --global jshint
+
+      - name: Run JavaScript linter
+        run: |
+          find server/database -name "*.js" -exec jshint {} +
